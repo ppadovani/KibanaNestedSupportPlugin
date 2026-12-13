@@ -71,6 +71,10 @@ filterMgr.FilterManagerProvider = function(Private) {
           break;
       }
 
+      if (filter.query) {
+        filter.input = { query: _.cloneDeep(filter.query) };
+      }
+
       newFilters.push(filter);
     });
 
