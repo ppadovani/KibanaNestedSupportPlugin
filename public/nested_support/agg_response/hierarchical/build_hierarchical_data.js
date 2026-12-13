@@ -24,6 +24,7 @@ import { arrayToLinkedList } from 'ui/agg_response/hierarchical/_array_to_linked
 import AggConfigResult from 'ui/vis/agg_config_result';
 import { AggResponseHierarchicalBuildSplitProvider } from 'ui/agg_response/hierarchical/_build_split';
 import { HierarchicalTooltipFormatterProvider } from 'ui/agg_response/hierarchical/_hierarchical_tooltip_formatter';
+import { getNestedResponse } from '../../lib/nested_filter';
 import * as buildHData from 'ui/agg_response/hierarchical/build_hierarchical_data';
 
 buildHData.BuildHierarchicalDataProvider = function (Private, Notifier) {
@@ -71,7 +72,8 @@ buildHData.BuildHierarchicalDataProvider = function (Private, Notifier) {
     }
 
     const firstAgg = buckets[0];
-    const aggData = resp.aggregations[firstAgg.id] || resp.aggregations['nested_' + firstAgg.id][firstAgg.id];
+    const aggData = resp.aggregations[firstAgg.id]
+      || getNestedResponse(resp.aggregations['nested_' + firstAgg.id], firstAgg.id);
 
     if (!firstAgg._next && firstAgg.schema.name === 'split') {
       notify.error('Splitting charts without splitting slices is not supported. Pretending that we are just splitting slices.');
@@ -89,7 +91,8 @@ buildHData.BuildHierarchicalDataProvider = function (Private, Notifier) {
     // map the split aggregations into rows.
     const rows = _.map(extractBuckets(aggData, firstAgg), function (bucket) {
       const agg = firstAgg._next;
-      const split = buildSplit(agg, metric, bucket[agg.id] || resp.aggregations['nested_' + firstAgg.id][firstAgg.id]);
+      const split = buildSplit(agg, metric, bucket[agg.id]
+        || getNestedResponse(resp.aggregations['nested_' + firstAgg.id], firstAgg.id));
       // Since splits display labels we need to set it.
       split.label = firstAgg.fieldFormatter()(agg.getKey(bucket));
 

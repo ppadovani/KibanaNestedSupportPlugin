@@ -2,6 +2,7 @@ import _ from 'lodash';
 import 'ui/courier';
 import { uiModules } from 'ui/modules';
 import { MetricAggType } from 'ui/agg_types/metrics/metric_agg_type';
+import { NESTED_FILTER_AGG } from '../../lib/nested_filter';
 
 let app = uiModules.get('kibana/courier');
 
@@ -22,8 +23,15 @@ app.run(function(config, Private) {
     _.forOwn(parent, function(value, key) {
       if (key.startsWith('nested_')) {
         _.forOwn(value, function(child, childKey) {
-          parent[childKey] = child;
-          stripNested(child);
+          if (childKey === NESTED_FILTER_AGG) {
+            _.forOwn(child, function(filteredChild, filteredKey) {
+              parent[filteredKey] = filteredChild;
+              stripNested(filteredChild);
+            });
+          } else {
+            parent[childKey] = child;
+            stripNested(child);
+          }
         });
         delete parent[key];
       }

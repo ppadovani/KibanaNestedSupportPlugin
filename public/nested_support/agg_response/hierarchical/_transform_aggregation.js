@@ -20,6 +20,7 @@
 import _ from 'lodash';
 import { extractBuckets } from 'ui/agg_response/hierarchical/_extract_buckets';
 import AggConfigResult from 'ui/vis/agg_config_result';
+import { getNestedResponse } from '../../lib/nested_filter';
 import * as transformAggregation from 'ui/agg_response/hierarchical/_transform_aggregation';
 
 transformAggregation.HierarchicalTransformAggregationProvider = function () {
@@ -51,7 +52,7 @@ transformAggregation.HierarchicalTransformAggregationProvider = function () {
       if (agg._next) {
         let nextBucket = bucket[agg._next.id];
         if (bucket['nested_' + agg._next.id] !== undefined) {
-          nextBucket = bucket['nested_' + agg._next.id][agg._next.id]
+          nextBucket = getNestedResponse(bucket['nested_' + agg._next.id], agg._next.id);
         }
         if (nextBucket && nextBucket.buckets) {
           branch.children = transformAggregation(agg._next, metric, nextBucket, branch);

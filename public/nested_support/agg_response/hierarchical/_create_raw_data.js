@@ -20,6 +20,7 @@ import { createRawData } from 'ui/agg_response/hierarchical/_create_raw_data';
 
 import _ from 'lodash';
 import { extractBuckets } from 'ui/agg_response/hierarchical/_extract_buckets';
+import { getNestedResponse } from '../../lib/nested_filter';
 
 createRawData.walkBuckets = function (agg, data, record) {
   if (!data) return;
@@ -28,7 +29,7 @@ createRawData.walkBuckets = function (agg, data, record) {
   }
 
   // iterate through all the buckets
-  _.each(extractBuckets(data[agg.id] || data['nested_' + agg.id][agg.id]), function (bucket) {
+  _.each(extractBuckets(data[agg.id] || getNestedResponse(data['nested_' + agg.id], agg.id)), function (bucket) {
 
     const _record = _.flattenDeep([record, bucket.key]);
     _.each(metrics, function (metric) {
