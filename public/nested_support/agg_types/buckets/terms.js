@@ -30,6 +30,7 @@ import otherBucketTemplate from 'ui/agg_types/controls/other_bucket.html';
 import { getRequestInspectorStats, getResponseInspectorStats } from 'ui/courier/utils/courier_inspector_utils';
 import { buildOtherBucketAgg, mergeOtherBucketAggResponse, updateMissingBucket } from 'ui/agg_types/buckets/_terms_other_bucket_helper';
 import { toastNotifications } from 'ui/notify';
+import { getNestedResponse } from '../../lib/nested_filter';
 
 import * as Terms from 'ui/agg_types/buckets/terms';
 
@@ -75,7 +76,7 @@ import * as Terms from 'ui/agg_types/buckets/terms';
     _.forOwn(aggs, function(value, key) {
       if (key.startsWith('nested_')) {
         const subAggKey = key.substr(7);
-        aggs[subAggKey] = stripNested(value[subAggKey]);
+        aggs[subAggKey] = stripNested(getNestedResponse(value, subAggKey));
         delete aggs[key];
       }
     });

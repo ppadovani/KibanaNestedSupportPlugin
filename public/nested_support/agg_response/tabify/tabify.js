@@ -20,6 +20,7 @@
 import _ from 'lodash';
 import { TabbedAggResponseWriter } from 'ui/agg_response/tabify/_response_writer';
 import { TabifyBuckets } from './_buckets';
+import { getNestedResponse } from '../../lib/nested_filter';
 import * as tabify from 'ui/agg_response/tabify/tabify';
 
 tabify.tabifyAggResponse = function(aggs, esResponse, respOpts) {
@@ -52,7 +53,7 @@ tabify.tabifyAggResponse = function(aggs, esResponse, respOpts) {
       case 'buckets':
         let buckets = new TabifyBuckets(bucket[agg.id], agg.params);
         if (bucket['nested_' + agg.id] !== undefined) {
-          buckets = new TabifyBuckets(bucket['nested_' + agg.id][agg.id], agg.params);
+          buckets = new TabifyBuckets(getNestedResponse(bucket['nested_' + agg.id], agg.id), agg.params);
         }
         if (buckets.length) {
           const splitting = write.canSplit && agg.schema.name === 'split';

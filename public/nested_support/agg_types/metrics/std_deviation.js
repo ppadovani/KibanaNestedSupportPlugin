@@ -6,6 +6,7 @@ import { AggTypesMetricsGetResponseAggConfigClassProvider } from 'ui/agg_types/m
 import 'ui/courier';
 import { uiModules } from 'ui/modules';
 import { stdDeviationMetricAgg } from 'ui/agg_types/metrics/std_deviation';
+import { getNestedResponse } from '../../lib/nested_filter';
 
 let app = uiModules.get('kibana/courier');
 
@@ -15,6 +16,6 @@ app.run(function(config, Private) {
 	  if (bucket['nested_' + agg.parentId]) {
 		  valueBucket = bucket['nested_' + agg.parentId];
 	  }
-      return _.get(valueBucket[agg.parentId], agg.valProp());
+      return _.get(getNestedResponse(valueBucket, agg.parentId), agg.valProp());
   };
 });
